@@ -92,19 +92,27 @@ class CustomAppBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
                 if (isDesktop) ...[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _navItems
-                        .map(
-                          (section) => _NavItemButton(
-                            label: section.navLabel,
-                            isActive: activeSection == section,
-                            onTap: () => onNavigate(section),
-                          ),
-                        )
-                        .toList(),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: _navItems
+                              .map(
+                                (section) => _NavItemButton(
+                                  label: section.navLabel,
+                                  isActive: activeSection == section,
+                                  onTap: () => onNavigate(section),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   _ThemeToggleButton(
@@ -120,6 +128,7 @@ class CustomAppBar extends StatelessWidget {
                     onPressed: () => UrlLauncherUtils.downloadResume(context),
                   ),
                 ] else ...[
+                  const Spacer(),
                   _ThemeToggleButton(
                     isDarkMode: isDarkMode,
                     onToggle: onToggleTheme,

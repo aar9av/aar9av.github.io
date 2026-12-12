@@ -20,9 +20,11 @@ void main() {
     });
 
     await tester.pumpWidget(
-      const MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
-        child: PortfolioApp(),
+      MediaQuery(
+        data: MediaQueryData.fromView(tester.view).copyWith(
+          disableAnimations: true,
+        ),
+        child: const PortfolioApp(),
       ),
     );
     await tester.pump();
@@ -79,18 +81,25 @@ void main() {
     expect(find.text('Projects'), findsOneWidget);
   });
 
-  testWidgets('Navigates to ProjectDetailPage from Featured Projects',
+  testWidgets('Clicking project card opens case study and image zooms',
       (WidgetTester tester) async {
     await pumpPortfolioAtSize(tester, const Size(1440, 900));
 
-    final caseStudyButton = find.text('View Case Study').first;
-    await tester.ensureVisible(caseStudyButton);
+    final cardTitle =
+        find.text('Reward Max — AI-Powered Credit Card Optimizer');
+    await tester.ensureVisible(cardTitle);
     await tester.pump();
-    await tester.tap(caseStudyButton);
+    await tester.tap(cardTitle);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Back to Portfolio'), findsOneWidget);
     expect(find.text('Architecture & Data Flow'), findsOneWidget);
+
+    // Click screenshot in case study page to open zoomed preview
+    await tester.tap(find.byTooltip('Click to zoom').first);
+    await tester.pump();
+    expect(find.byTooltip('Close preview'), findsOneWidget);
+    expect(find.text('Pinch or scroll to zoom'), findsOneWidget);
   });
 }

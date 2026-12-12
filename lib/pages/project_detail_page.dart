@@ -157,8 +157,11 @@ class ProjectDetailPage extends StatelessWidget {
                             const SizedBox(height: 28),
                           ],
 
-                          // Visual mockup or screenshot carousel
-                          ProjectMediaPreview(project: project),
+                          // Visual mockup or zoomable screenshot showcase
+                          ProjectMediaPreview(
+                            project: project,
+                            enableImageZoom: true,
+                          ),
                           const SizedBox(height: 32),
 
                           // Overview & Architecture

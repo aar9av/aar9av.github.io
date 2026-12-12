@@ -32,9 +32,15 @@ class _ProjectCardState extends State<ProjectCard> {
     final project = widget.project;
 
     return MouseRegion(
+      cursor: !project.isPlaceholder
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: !project.isPlaceholder ? widget.onOpenDetails : null,
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
@@ -194,6 +200,7 @@ class _ProjectCardState extends State<ProjectCard> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

@@ -53,8 +53,11 @@ class ProjectsData {
         'Powered by .NET 10, .NET EF Core, and Neon PostgreSQL for structured persistence.',
       ],
       mockupType: ProjectMockupType.rewardMax,
-      // Add screenshot paths under assets/images/projects/ here when ready:
-      screenshotAssets: <String>[],
+      screenshotAssets: <String>[
+        'assets/images/projects/reward_max_1.png',
+        'assets/images/projects/reward_max_2.png',
+        'assets/images/projects/reward_max_3.png',
+      ],
       githubUrl: 'https://github.com/aar9av/Reward-Max-Backend',
       liveDemoUrl: 'https://aar9av.github.io/reward-max/',
     ),
@@ -63,7 +66,7 @@ class ProjectsData {
       title: 'Sicilian Defence — Interactive Chess Game',
       shortTitle: 'Sicilian Defence',
       subtitle:
-          'Cross-platform chess rules engine (Android, Web, Windows) with Gemini AI opponent & Firebase Auth',
+          'Cross-platform chess rules engine (Android, Web, Windows) with Gemini AI opponent',
       category: 'Cross-Platform (Android, Web, Windows) / Game Development / AI',
       description:
           'Built a cross-platform chess application for Android, Web, and '
@@ -74,12 +77,10 @@ class ProjectsData {
           'Flutter & Dart cross-platform client (Android, Web, Windows) '
           'featuring a custom-built chess rules engine handling board '
           'representation, move legality, castling, pawn promotion, and '
-          'checkmate detection. Integrates Firebase Authentication and a '
-          'Google Gemini AI move evaluation pipeline.',
+          'checkmate detection alongside a Google Gemini AI move evaluation pipeline.',
       techStack: <String>[
         'Flutter',
         'Dart',
-        'Firebase Authentication',
         'Google Gemini AI',
       ],
       features: <String>[
@@ -90,7 +91,6 @@ class ProjectsData {
         'Castling & pawn promotion',
         'Checkmate detection',
         'Real-time valid move highlighting',
-        'Firebase Google Authentication',
       ],
       engineeringHighlights: <String>[
         'Complete chess move validation, check/checkmate detection, castling, and promotion implemented from scratch.',
@@ -98,10 +98,13 @@ class ProjectsData {
         'Supports both local two-player sessions and Gemini AI single-player matches.',
       ],
       mockupType: ProjectMockupType.sicilianDefence,
-      // Add screenshot paths under assets/images/projects/ here when ready:
-      screenshotAssets: <String>[],
-      githubUrl: 'https://github.com/aar9av/Sicillian_Defence',
-      liveDemoUrl: 'https://github.com/aar9av/sicillian-defence/',
+      screenshotAssets: <String>[
+        'assets/images/projects/sicilian_defence_1.png',
+        'assets/images/projects/sicilian_defence_2.png',
+        'assets/images/projects/sicilian_defence_3.png',
+      ],
+      githubUrl: 'https://github.com/aar9av/sicilian-defence',
+      liveDemoUrl: 'https://aar9av.github.io/sicilian-defence/',
     ),
   ];
 }

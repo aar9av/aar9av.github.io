@@ -10,10 +10,12 @@ class ProjectMediaPreview extends StatefulWidget {
     super.key,
     required this.project,
     this.compact = false,
+    this.enableImageZoom = false,
   });
 
   final ProjectModel project;
   final bool compact;
+  final bool enableImageZoom;
 
   @override
   State<ProjectMediaPreview> createState() => _ProjectMediaPreviewState();
@@ -44,6 +46,17 @@ class _ProjectMediaPreviewState extends State<ProjectMediaPreview> {
     );
   }
 
+  void _openLightbox(int initialIndex) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.88),
+      builder: (_) => _ScreenshotLightboxDialog(
+        project: widget.project,
+        initialIndex: initialIndex,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final assets = widget.project.screenshotAssets;
@@ -55,100 +68,501 @@ class _ProjectMediaPreviewState extends State<ProjectMediaPreview> {
     }
 
     final colors = context.portfolioColors;
-    final hasMultiple = assets.length > 1;
 
-    return Column(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.border),
-            color: colors.secondaryBg,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: AspectRatio(
-            aspectRatio: widget.compact ? 16 / 10 : 16 / 9,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                PageView.builder(
-                  controller: _pageController,
-                  itemCount: assets.length,
-                  onPageChanged: (idx) => setState(() => _currentPage = idx),
-                  itemBuilder: (context, index) {
-                    return Image.asset(
-                      assets[index],
-                      fit: BoxFit.cover,
-                      semanticLabel:
-                          '${widget.project.shortTitle} screenshot ${index + 1}',
-                      errorBuilder: (_, __, ___) => ProjectMockupView(
-                        mockupType: widget.project.mockupType,
-                        compact: widget.compact,
-                      ),
-                    );
-                  },
-                ),
-                if (hasMultiple) ...[
-                  Positioned(
-                    left: 8,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: _PreviewArrowButton(
-                        icon: Icons.chevron_left_rounded,
-                        tooltip: 'Previous screenshot',
-                        onTap: () => _goToPage(
-                          (_currentPage - 1 + assets.length) % assets.length,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final canShowMultiStrip =
+            assets.length >= 2 &&
+            assets.length <= 3 &&
+            constraints.maxWidth >= 420;
+
+        // Render 2 or 3 portrait app screenshots side-by-side in crisp framed
+        // bezels on wider containers so all views remain visible without cropping.
+        if (canShowMultiStrip) {
+          final frameHeight = widget.compact ? 250.0 : 340.0;
+          final gap = widget.compact ? 10.0 : 18.0;
+          return Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.compact ? 12 : 24,
+              vertical: widget.compact ? 16 : 22,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[
+                  Color(0xFF0B1120),
+                  Color(0xFF132033),
+                ],
+              ),
+              border: Border.all(color: colors.border),
+            ),
+            child: SizedBox(
+              height: frameHeight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < assets.length; i++) ...[
+                    Expanded(
+                      child: Center(
+                        child: _ZoomableFrame(
+                          enabled: widget.enableImageZoom,
+                          onTap: () => _openLightbox(i),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: ColorPalette.emerald.withOpacity(0.32),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.35),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Image.asset(
+                              assets[i],
+                              fit: BoxFit.contain,
+                              semanticLabel:
+                                  '${widget.project.shortTitle} screenshot ${i + 1}',
+                              errorBuilder: (_, __, ___) =>
+                                  _CompactImageFallback(
+                                title: widget.project.shortTitle,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: 8,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: _PreviewArrowButton(
-                        icon: Icons.chevron_right_rounded,
-                        tooltip: 'Next screenshot',
-                        onTap: () =>
-                            _goToPage((_currentPage + 1) % assets.length),
+                    if (i < assets.length - 1) SizedBox(width: gap),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+
+        final hasMultiple = assets.length > 1;
+
+        return Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.border),
+                color: const Color(0xFF0B1120),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(
+                height: widget.compact ? 268.0 : 340.0,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PageView.builder(
+                      controller: _pageController,
+                      itemCount: assets.length,
+                      onPageChanged: (idx) =>
+                          setState(() => _currentPage = idx),
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: _ZoomableFrame(
+                            enabled: widget.enableImageZoom,
+                            onTap: () => _openLightbox(index),
+                            child: Image.asset(
+                              assets[index],
+                              fit: BoxFit.contain,
+                              semanticLabel:
+                                  '${widget.project.shortTitle} screenshot ${index + 1}',
+                              errorBuilder: (_, __, ___) =>
+                                  _CompactImageFallback(
+                                title: widget.project.shortTitle,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    if (hasMultiple) ...[
+                      Positioned(
+                        left: 8,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: _PreviewArrowButton(
+                            icon: Icons.chevron_left_rounded,
+                            tooltip: 'Previous screenshot',
+                            onTap: () => _goToPage(
+                              (_currentPage - 1 + assets.length) %
+                                  assets.length,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 8,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: _PreviewArrowButton(
+                            icon: Icons.chevron_right_rounded,
+                            tooltip: 'Next screenshot',
+                            onTap: () =>
+                                _goToPage((_currentPage + 1) % assets.length),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (hasMultiple) ...[
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < assets.length; i++)
+                    GestureDetector(
+                      onTap: () => _goToPage(i),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: _currentPage == i ? 20 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: _currentPage == i
+                                ? colors.accent
+                                : colors.border,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                 ],
-              ],
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CompactImageFallback extends StatelessWidget {
+  const _CompactImageFallback({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      color: const Color(0xFF111827),
+      padding: const EdgeInsets.all(10),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.image_outlined,
+            size: 24,
+            color: ColorPalette.emeraldSoft,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: ColorPalette.darkTextSecondary,
+              fontSize: 11,
             ),
           ),
-        ),
-        if (hasMultiple) ...[
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+        ],
+      ),
+    );
+  }
+}
+
+class _ZoomableFrame extends StatefulWidget {
+  const _ZoomableFrame({
+    required this.enabled,
+    required this.onTap,
+    required this.child,
+  });
+
+  final bool enabled;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_ZoomableFrame> createState() => _ZoomableFrameState();
+}
+
+class _ZoomableFrameState extends State<_ZoomableFrame> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+
+    return Tooltip(
+      message: 'Click to zoom',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              for (int i = 0; i < assets.length; i++)
-                GestureDetector(
-                  onTap: () => _goToPage(i),
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: _currentPage == i ? 20 : 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: _currentPage == i
-                            ? colors.accent
-                            : colors.border,
-                        borderRadius: BorderRadius.circular(6),
+              AnimatedScale(
+                scale: _hovered ? 1.025 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutCubic,
+                child: widget.child,
+              ),
+              Positioned(
+                right: 8,
+                bottom: 8,
+                child: AnimatedOpacity(
+                  opacity: _hovered ? 1.0 : 0.72,
+                  duration: const Duration(milliseconds: 160),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC0B1120),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: ColorPalette.emerald.withOpacity(0.5),
                       ),
+                    ),
+                    child: const Icon(
+                      Icons.zoom_in_rounded,
+                      size: 16,
+                      color: ColorPalette.emeraldSoft,
                     ),
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ScreenshotLightboxDialog extends StatefulWidget {
+  const _ScreenshotLightboxDialog({
+    required this.project,
+    required this.initialIndex,
+  });
+
+  final ProjectModel project;
+  final int initialIndex;
+
+  @override
+  State<_ScreenshotLightboxDialog> createState() =>
+      _ScreenshotLightboxDialogState();
+}
+
+class _ScreenshotLightboxDialogState extends State<_ScreenshotLightboxDialog> {
+  late final PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int index) {
+    if (!_pageController.hasClients) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final assets = widget.project.screenshotAssets;
+    final textTheme = Theme.of(context).textTheme;
+    final hasMultiple = assets.length > 1;
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(16),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              behavior: HitTestBehavior.translucent,
+            ),
+          ),
+          Column(
+            children: [
+              // Top bar
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xE60B1120),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: ColorPalette.darkBorder),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${widget.project.shortTitle} · ${_currentIndex + 1} / ${assets.length}',
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: ColorPalette.darkTextPrimary,
+                        ),
+                      ),
+                    ),
+                    if (MediaQuery.sizeOf(context).width >= 520) ...[
+                      Text(
+                        'Pinch or scroll to zoom',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: ColorPalette.darkTextSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    IconButton(
+                      tooltip: 'Close preview',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: ColorPalette.darkTextPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Main zoomable image viewer
+              Expanded(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PageView.builder(
+                      controller: _pageController,
+                      itemCount: assets.length,
+                      onPageChanged: (idx) =>
+                          setState(() => _currentIndex = idx),
+                      itemBuilder: (context, index) {
+                        return InteractiveViewer(
+                          minScale: 1.0,
+                          maxScale: 4.0,
+                          child: Center(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: ColorPalette.emerald.withOpacity(0.4),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.55),
+                                    blurRadius: 32,
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.asset(
+                                assets[index],
+                                fit: BoxFit.contain,
+                                semanticLabel:
+                                    '${widget.project.shortTitle} zoomed screenshot ${index + 1}',
+                                errorBuilder: (_, __, ___) =>
+                                    _CompactImageFallback(
+                                  title: widget.project.shortTitle,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    if (hasMultiple) ...[
+                      Positioned(
+                        left: 10,
+                        child: _PreviewArrowButton(
+                          icon: Icons.chevron_left_rounded,
+                          tooltip: 'Previous screenshot',
+                          onTap: () => _goTo(
+                            (_currentIndex - 1 + assets.length) % assets.length,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 10,
+                        child: _PreviewArrowButton(
+                          icon: Icons.chevron_right_rounded,
+                          tooltip: 'Next screenshot',
+                          onTap: () =>
+                              _goTo((_currentIndex + 1) % assets.length),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (hasMultiple) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < assets.length; i++)
+                      GestureDetector(
+                        onTap: () => _goTo(i),
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            width: _currentIndex == i ? 24 : 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _currentIndex == i
+                                  ? ColorPalette.emeraldSoft
+                                  : ColorPalette.darkBorder,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -667,12 +1081,6 @@ class _SicilianDefenceMockup extends StatelessWidget {
                 icon: Icons.rule_rounded,
                 label: 'Rules Engine',
                 value: 'Castling · Promotion · Mate',
-              ),
-              const SizedBox(height: 8),
-              const _StatusRow(
-                icon: Icons.verified_user_outlined,
-                label: 'Auth',
-                value: 'Firebase Google Sign-In',
               ),
             ],
           );
