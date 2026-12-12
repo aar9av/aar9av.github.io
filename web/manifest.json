@@ -1,0 +1,35 @@
+{
+    "name": "Arnav Gupta | Software Developer Portfolio",
+    "short_name": "Arnav Gupta",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0B1120",
+    "theme_color": "#0B1120",
+    "description": "Portfolio of Arnav Gupta, Software Developer at FIS Global, specializing in .NET backend engineering, scalable APIs, system design, performance optimization, and AI-powered applications.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
